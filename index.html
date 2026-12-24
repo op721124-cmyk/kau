@@ -985,7 +985,15 @@
                 lastSeen: firebaseApi.serverTimestamp()
             }, { merge: true });
         }
-
+const firebaseConfig = {
+  apiKey: "AIzaSyCXh24I1y04RXy6GaSMeyIo_Gd7P3_5u3o",
+  authDomain: "connectapp-849a5.firebaseapp.com",
+  projectId: "connectapp-849a5",
+  storageBucket: "connectapp-849a5.firebasestorage.app",
+  messagingSenderId: "276112374211",
+  appId: "1:276112374211:web:79f00f2403571c804e6576",
+  measurementId: "G-857GZKH08T"
+};
         async function initializeFirestore() {
             if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) {
                 setNotice("Paste your Firebase config in firebaseConfig to enable Join and sync.");
@@ -995,6 +1003,10 @@
 
             try {
                 const appSdk = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+};
                 firebaseApi = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
                 const app = appSdk.initializeApp(firebaseConfig);
                 firebaseDb = firebaseApi.getFirestore(app);
