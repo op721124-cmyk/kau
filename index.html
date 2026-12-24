@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#00A8E8">
+    <title>ConnectApp - Call, Video &amp; Chat</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            color-scheme: light;
+            --sky-blue: #00A8E8;
+            --sky-blue-dark: #008ec4;
+            --sky-blue-light: #eaf8fe;
+            --white: #ffffff;
+            --orange: #ff7a00;
+            --orange-dark: #e06a00;
+            --text-dark: #243746;
+            --text-light: #71808c;
+            --border: #dceaf2;
+            --danger: #e74c3c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--sky-blue-light);
+            color: var(--text-dark);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .app-container {
+            width: min(100%, 560px);
+            height: min(900px, calc(100vh - 32px));
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--white);
+            border: 2px solid var(--sky-blue);
+            border-radius: 22px;
+            box-shadow: 0 12px 34px rgba(0, 168, 232, 0.18);
+        }
+
+        .app-header {
+            padding: 18px;
+            color: var(--white);
+            background: var(--sky-blue);
+        }
+
+        .brand-row, .chat-header, .call-actions,
+        .chat-input-area, .call-controls, .incoming-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .brand-row {
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .brand-row h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .brand-logo {
+            width: auto;
+            height: 34px;
+            object-fit: contain;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ffd18a;
+        }
+
+        .status-dot.ready {
+            background: #a7f3c0;
+        }
+
+        .chat-input-area input {
+            min-width: 0;
+            flex: 1;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            outline: none;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
+        }
+
+        .notice {
+            min-height: 18px;
+            margin: 8px 2px 0;
+            color: var(--white);
+            font-size: 12px;
+        }
+
+        .setup-row, .directory-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .setup-row input, .directory-toolbar input {
+            min-width: 0;
+            flex: 1;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            outline: none;
+        }
+
+        .setup-row input:focus, .directory-toolbar input:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
+        }
+
+        .join-button {
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 11px;
+            color: var(--white);
+            background: var(--orange);
+            font-weight: 700;
+        }
+
+        .join-button:hover {
+            background: var(--orange-dark);
+        }
+
+        .user-directory {
+            flex: 0 0 auto;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .directory-toolbar {
+            justify-content: space-between;
+            margin-bottom: 9px;
+        }
+
+        .directory-toolbar h2 {
+            flex: 0 0 auto;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .directory-toolbar input {
+            max-width: 230px;
+            padding: 8px 11px;
+            background: var(--sky-blue-light);
+        }
+
+        .user-list {
+            max-height: 132px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            overflow-y: auto;
+        }
+
+        .user-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--text-dark);
+            text-align: left;
+        }
+
+        .user-row:hover, .user-row.active {
+            background: var(--sky-blue-light);
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: var(--white);
+            background: var(--sky-blue);
+            font-weight: 700;
+        }
+
+        .user-row:nth-child(even) .user-avatar {
+            background: var(--orange);
+        }
+
+        .user-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .user-info strong, .user-info span {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info strong {
+            font-size: 13px;
+        }
+
+        .user-info span, .directory-empty {
+            margin-top: 2px;
+            color: var(--text-light);
+            font-size: 11px;
+        }
+
+        .directory-empty {
+            margin: 5px 2px;
+        }
+
+        .chat-header {
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .current-user {
+            min-width: 0;
+        }
+
+        .current-user h2 {
+            overflow: hidden;
+            margin: 0 0 4px;
+            font-size: 16px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .peer-status {
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        .call-actions {
+            gap: 7px;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 20px;
+            color: var(--white);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-voice {
+            background: var(--sky-blue);
+        }
+
+        .btn-video {
+            background: var(--orange);
+        }
+
+        .btn-voice:hover {
+            background: var(--sky-blue-dark);
+        }
+
+        .btn-video:hover {
+            background: var(--orange-dark);
+        }
+
+        .messages-box {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            padding: 18px;
+            background: var(--sky-blue-light);
+        }
+
+        .empty-state {
+            margin: auto;
+            color: var(--text-light);
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .message {
+            max-width: 82%;
+            padding: 10px 13px;
+            border-radius: 15px;
+            overflow-wrap: anywhere;
+            line-height: 1.45;
+        }
+
+        .message.received {
+            align-self: flex-start;
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 3px;
+            background: var(--white);
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            border-bottom-right-radius: 3px;
+            color: var(--white);
+            background: var(--sky-blue);
+        }
+
+        .time {
+            display: block;
+            margin-top: 4px;
+            font-size: 10px;
+            opacity: 0.78;
+            text-align: right;
+        }
+
+        .chat-input-area {
+            gap: 9px;
+            padding: 13px 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-send {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 auto;
+            border: 0;
+            border-radius: 50%;
+            color: var(--white);
+            background: var(--orange);
+            font-size: 17px;
+        }
+
+        .btn-send:hover {
+            background: var(--orange-dark);
+        }
+
+        .call-overlay, .incoming-overlay {
+            position: fixed;
+            z-index: 5;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--white);
+            background: rgba(20, 42, 55, 0.94);
+        }
+
+        .call-overlay.active, .incoming-overlay.active {
+            display: flex;
+        }
+
+        .call-overlay {
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+
+        .call-panel {
+            width: min(100%, 560px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: auto;
+            padding: 12px 0;
+            text-align: center;
+        }
+
+        .call-avatar {
+            width: 108px;
+            height: 108px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            border: 4px solid var(--sky-blue);
+            border-radius: 50%;
+            color: var(--white);
+            background: var(--orange);
+            font-size: 38px;
+        }
+
+        .call-panel h2 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        #call-status {
+            min-height: 22px;
+            margin: 8px 0 0;
+            color: #c7efff;
+        }
+
+        .video-container {
+            position: relative;
+            width: min(100%, 480px);
+            height: min(52vh, 430px);
+            display: none;
+            overflow: hidden;
+            margin-top: 18px;
+            border: 2px solid var(--orange);
+            border-radius: 16px;
+            background: #101820;
+        }
+
+        .video-container.active {
+            display: block;
+        }
+
+        .remote-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .local-video {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 28%;
+            max-height: 34%;
+            border: 2px solid var(--white);
+            border-radius: 10px;
+            background: #263746;
+            object-fit: cover;
+        }
+
+        .remote-audio {
+            display: none;
+        }
+
+        .call-controls {
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .control-btn {
+            width: 54px;
+            height: 54px;
+            border: 0;
+            border-radius: 50%;
+            color: var(--white);
+            font-size: 19px;
+        }
+
+        .btn-toggle {
+            background: var(--sky-blue);
+        }
+
+        .btn-toggle.off {
+            background: #63717b;
+        }
+
+        .btn-end, .btn-reject {
+            background: var(--danger);
+        }
+
+        .incoming-card {
+            width: min(100%, 360px);
+            padding: 25px;
+            border-radius: 20px;
+            color: var(--text-dark);
+            background: var(--white);
+            text-align: center;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .incoming-card .call-avatar {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 14px;
+            font-size: 28px;
+        }
+
+        .incoming-card h2 {
+            margin: 0 0 7px;
+            font-size: 19px;
+        }
+
+        .incoming-card p {
+            margin: 0;
+            color: var(--text-light);
+        }
+
+        .incoming-actions {
+            justify-content: center;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .incoming-actions button {
+            min-width: 112px;
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 22px;
+            color: var(--white);
+            font-weight: 700;
+        }
+
+        .btn-accept {
+            background: #20a464;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+
+            .app-container {
+                width: 100%;
+                height: 100vh;
+                height: 100dvh;
+                min-height: 520px;
+                border: 0;
+                border-radius: 0;
+            }
+
+            .app-header {
+                padding: 15px;
+            }
+
+            .chat-header {
+                padding: 12px;
+            }
+
+            .btn-action {
+                width: 40px;
+                height: 40px;
+                justify-content: center;
+                padding: 0;
+                border-radius: 50%;
+            }
+
+            .btn-action span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app-container">
+        <header class="app-header">
+            <div class="brand-row">
+                <h1><img class="brand-logo" src="logo.png" alt=""> ConnectApp</h1>
+                <div class="connection-status" aria-live="polite">
+                    <span class="status-dot" id="peer-status-dot"></span>
+                    <span id="peer-status">Starting...</span>
+                </div>
+            </div>
+            <form class="setup-row" id="setup-form">
+                <input id="username-input" type="text" placeholder="Choose a unique username" autocomplete="username" maxlength="20" aria-label="Username" required>
+                <button class="join-button" id="join-button" type="submit" disabled>Join</button>
+            </form>
+            <p class="notice" id="notice" role="status" aria-live="polite"></p>
+        </header>
+
+        <section class="user-directory" aria-label="Registered users">
+            <div class="directory-toolbar">
+                <h2>People</h2>
+                <input id="user-search" type="search" placeholder="Search username" aria-label="Search username">
+            </div>
+            <div class="user-list" id="user-list">
+                <p class="directory-empty" id="user-list-empty">Enter your Firebase config and join to see users.</p>
+            </div>
+        </section>
+
+        <section class="chat-header">
+            <div class="current-user">
+                <h2 id="active-name">Not connected</h2>
+                <span class="peer-status" id="friend-status">Connect with a friend to chat or call</span>
+            </div>
+            <div class="call-actions">
+                <button class="btn-action btn-voice" id="voice-call" type="button" title="Voice Call" disabled>
+                    <i class="fa-solid fa-phone"></i><span>Call</span>
+                </button>
+                <button class="btn-action btn-video" id="video-call" type="button" title="Video Call" disabled>
+                    <i class="fa-solid fa-video"></i><span>Video</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="messages-box" id="messages-box" aria-live="polite">
+            <p class="empty-state" id="empty-state">कोणताही मेसेज नाही</p>
+        </section>
+
+        <form class="chat-input-area" id="message-form">
+            <input id="message-input" type="text" placeholder="इथे मेसेज लिहा..." autocomplete="off" aria-label="Message" disabled>
+            <button class="btn-send" id="send-button" type="submit" aria-label="Send message" disabled>
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+    </main>
+
+    <section class="call-overlay" id="call-overlay" aria-live="polite">
+        <div class="call-panel">
+            <div class="call-avatar" id="call-avatar"><i class="fa-solid fa-user"></i></div>
+            <h2 id="call-name">Call</h2>
+            <p id="call-status">Connecting...</p>
+            <div class="video-container" id="video-container">
+                <video class="remote-video" id="remote-video" autoplay playsinline></video>
+                <video class="local-video" id="local-video" autoplay playsinline muted></video>
+            </div>
+            <audio class="remote-audio" id="remote-audio" autoplay></audio>
+            <div class="call-controls">
+                <button class="control-btn btn-toggle" id="mute-button" type="button" title="Mute microphone" aria-label="Mute microphone">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+                <button class="control-btn btn-toggle" id="camera-button" type="button" title="Turn camera off" aria-label="Turn camera off" hidden>
+                    <i class="fa-solid fa-video"></i>
+                </button>
+                <button class="control-btn btn-end" id="end-call" type="button" title="End Call" aria-label="End Call">
+                    <i class="fa-solid fa-phone-slash"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="incoming-overlay" id="incoming-overlay" role="dialog" aria-modal="true" aria-labelledby="incoming-title">
+        <div class="incoming-card">
+            <div class="call-avatar"><i class="fa-solid fa-phone"></i></div>
+            <h2 id="incoming-title">Incoming call</h2>
+            <p id="incoming-description">A friend is calling</p>
+            <div class="incoming-actions">
+                <button class="btn-reject" id="reject-call" type="button">Reject</button>
+                <button class="btn-accept" id="accept-call" type="button">Accept</button>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script>
+        const firebaseConfig = { /* PASTE YOUR FIREBASE CONFIG HERE */ };
+
+        const usernameInput = document.getElementById("username-input");
+        const joinButton = document.getElementById("join-button");
+        const userSearch = document.getElementById("user-search");
+        const userList = document.getElementById("user-list");
+        const userListEmpty = document.getElementById("user-list-empty");
+        const notice = document.getElementById("notice");
+        const peerStatus = document.getElementById("peer-status");
+        const peerStatusDot = document.getElementById("peer-status-dot");
+        const activeName = document.getElementById("active-name");
+        const friendStatus = document.getElementById("friend-status");
+        const messageInput = document.getElementById("message-input");
+        const sendButton = document.getElementById("send-button");
+        const voiceCallButton = document.getElementById("voice-call");
+        const videoCallButton = document.getElementById("video-call");
+        const messagesBox = document.getElementById("messages-box");
+        const callOverlay = document.getElementById("call-overlay");
+        const callName = document.getElementById("call-name");
+        const callStatus = document.getElementById("call-status");
+        const callAvatar = document.getElementById("call-avatar");
+        const videoContainer = document.getElementById("video-container");
+        const localVideo = document.getElementById("local-video");
+        const remoteVideo = document.getElementById("remote-video");
+        const remoteAudio = document.getElementById("remote-audio");
+        const muteButton = document.getElementById("mute-button");
+        const cameraButton = document.getElementById("camera-button");
+        const incomingOverlay = document.getElementById("incoming-overlay");
+        const incomingTitle = document.getElementById("incoming-title");
+        const incomingDescription = document.getElementById("incoming-description");
+
+        let peer;
+        let peerReady = false;
+        let dataConnection = null;
+        let connectedPeerId = "";
+        let activeCall = null;
+        let activeCallId = "";
+        let localStream = null;
+        let pendingIncomingCall = null;
+        let firebaseDb = null;
+        let firebaseApi = null;
+        let currentUsername = "";
+        let selectedFriend = null;
+        let usersByUsername = new Map();
+        let usersByPeerId = new Map();
+        let usersUnsubscribe = null;
+        let messagesUnsubscribe = null;
+        let presenceInterval = null;
+
+        function setNotice(message) {
+            notice.textContent = message;
+        }
+
+        function setPeerStatus(message, ready) {
+            peerStatus.textContent = message;
+            peerStatusDot.classList.toggle("ready", ready);
+        }
+
+        function setConnected(connected) {
+            const canChat = Boolean(currentUsername && selectedFriend && firebaseDb);
+            const canCall = Boolean(connected && selectedFriend && connectedPeerId === selectedFriend.peerId);
+            messageInput.disabled = !canChat;
+            sendButton.disabled = !canChat;
+            voiceCallButton.disabled = !canCall;
+            videoCallButton.disabled = !canCall;
+
+            if (!selectedFriend) {
+                activeName.textContent = currentUsername ? "Choose a friend" : "Not connected";
+                friendStatus.textContent = currentUsername ? "Select someone from the list above" : "Join to start chatting";
+            } else if (canCall) {
+                friendStatus.textContent = "Connected";
+            } else {
+                friendStatus.textContent = isUserOnline(selectedFriend) ? "Online" : "Offline";
+            }
+        }
+
+        function displayPeer(peerId) {
+            connectedPeerId = peerId;
+            const friend = usersByPeerId.get(peerId);
+            if (friend && (!selectedFriend || selectedFriend.peerId === peerId)) {
+                activeName.textContent = friend.username;
+            }
+        }
+
+        function updateConnectionStatus() {
+            const isOpen = Boolean(dataConnection && dataConnection.open);
+            if (isOpen) {
+                displayPeer(dataConnection.peer);
+            }
+            setConnected(isOpen);
+        }
+
+        function addMessage(text, sent, timestamp) {
+            const message = document.createElement("div");
+            message.className = `message ${sent ? "sent" : "received"}`;
+            message.append(document.createTextNode(text));
+
+            const time = document.createElement("span");
+            time.className = "time";
+            const date = timestamp && typeof timestamp.toDate === "function" ? timestamp.toDate() : new Date();
+            time.textContent = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            message.append(time);
+            messagesBox.append(message);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        function isUserOnline(user) {
+            const lastSeen = user.lastSeen && typeof user.lastSeen.toMillis === "function"
+                ? user.lastSeen.toMillis()
+                : 0;
+            return user.online === true && Date.now() - lastSeen < 120000;
+        }
+
+        function showUserListEmpty(message) {
+            const empty = document.createElement("p");
+            empty.className = "directory-empty";
+            empty.textContent = message;
+            userList.replaceChildren(empty);
+        }
+
+        function renderUserList() {
+            if (!firebaseDb) {
+                showUserListEmpty("Configure Firebase to load registered users.");
+                return;
+            }
+
+            const search = userSearch.value.trim().toLowerCase();
+            const users = Array.from(usersByUsername.values())
+                .filter((user) => user.username !== currentUsername && user.username.includes(search))
+                .sort((first, second) => first.username.localeCompare(second.username));
+
+            if (!users.length) {
+                showUserListEmpty(search ? "No usernames match your search." : "No other users are registered yet.");
+                return;
+            }
+
+            userList.replaceChildren();
+            users.forEach((user) => {
+                const row = document.createElement("button");
+                row.type = "button";
+                row.className = `user-row${selectedFriend && selectedFriend.username === user.username ? " active" : ""}`;
+                row.setAttribute("aria-label", `Open chat with ${user.username}`);
+                row.addEventListener("click", () => openFriend(user));
+
+                const avatar = document.createElement("span");
+                avatar.className = "user-avatar";
+                avatar.textContent = user.username.slice(0, 1).toUpperCase();
+
+                const info = document.createElement("span");
+                info.className = "user-info";
+                const name = document.createElement("strong");
+                name.textContent = `@${user.username}`;
+                const status = document.createElement("span");
+                if (isUserOnline(user)) {
+                    status.textContent = "Online";
+                } else if (user.lastSeen && typeof user.lastSeen.toDate === "function") {
+                    status.textContent = `Last seen ${user.lastSeen.toDate().toLocaleString()}`;
+                } else {
+                    status.textContent = "Offline";
+                }
+                info.append(name, status);
+                row.append(avatar, info);
+                userList.append(row);
+            });
+        }
+
+        function subscribeToMessages() {
+            if (messagesUnsubscribe) {
+                messagesUnsubscribe();
+                messagesUnsubscribe = null;
+            }
+
+            messagesBox.replaceChildren();
+            if (!selectedFriend || !currentUsername || !firebaseDb) {
+                const empty = document.createElement("p");
+                empty.className = "empty-state";
+                empty.textContent = "कोणताही मेसेज नाही";
+                messagesBox.append(empty);
+                return;
+            }
+
+            const roomId = JSON.stringify([currentUsername, selectedFriend.username].sort());
+            const messagesQuery = firebaseApi.query(
+                firebaseApi.collection(firebaseDb, "messages"),
+                firebaseApi.where("roomId", "==", roomId)
+            );
+            messagesUnsubscribe = firebaseApi.onSnapshot(messagesQuery, (snapshot) => {
+                const messages = snapshot.docs
+                    .map((messageDoc) => messageDoc.data())
+                    .sort((first, second) => {
+                        const firstTime = first.timestamp && typeof first.timestamp.toMillis === "function"
+                            ? first.timestamp.toMillis()
+                            : 0;
+                        const secondTime = second.timestamp && typeof second.timestamp.toMillis === "function"
+                            ? second.timestamp.toMillis()
+                            : 0;
+                        return firstTime - secondTime;
+                    });
+
+                messagesBox.replaceChildren();
+                if (!messages.length) {
+                    const empty = document.createElement("p");
+                    empty.className = "empty-state";
+                    empty.textContent = "कोणताही मेसेज नाही";
+                    messagesBox.append(empty);
+                    return;
+                }
+                messages.forEach((message) => {
+                    if (typeof message.text === "string" && typeof message.sender === "string") {
+                        addMessage(message.text, message.sender === currentUsername, message.timestamp);
+                    }
+                });
+            }, (error) => {
+                setNotice(`Could not load chat history: ${error.message}`);
+            });
+        }
+
+        function connectToSelectedFriend() {
+            if (!selectedFriend || !peerReady || !isUserOnline(selectedFriend) || !selectedFriend.peerId) {
+                setConnected(Boolean(dataConnection && dataConnection.open));
+                return;
+            }
+            if (selectedFriend.peerId === peer.id) {
+                setNotice("You cannot open a chat with your own account.");
+                return;
+            }
+            if (dataConnection && dataConnection.peer === selectedFriend.peerId && dataConnection.open) {
+                setConnected(true);
+                return;
+            }
+            if (dataConnection) {
+                const previousConnection = dataConnection;
+                dataConnection = null;
+                previousConnection.close();
+            }
+            connectedPeerId = "";
+            setConnected(false);
+            setNotice(`Connecting to @${selectedFriend.username}...`);
+            try {
+                attachDataConnection(peer.connect(selectedFriend.peerId, { reliable: true }));
+            } catch (error) {
+                setNotice(`Could not connect to @${selectedFriend.username}: ${error.message}`);
+            }
+        }
+
+        function openFriend(user, shouldConnect) {
+            if (!currentUsername) {
+                setNotice("Join with a username before opening a chat.");
+                return;
+            }
+            const previousPeerId = selectedFriend && selectedFriend.peerId;
+            selectedFriend = user;
+            activeName.textContent = `@${user.username}`;
+            if (dataConnection && dataConnection.peer !== user.peerId) {
+                const previousConnection = dataConnection;
+                dataConnection = null;
+                previousConnection.close();
+                connectedPeerId = "";
+            }
+            subscribeToMessages();
+            renderUserList();
+            setConnected(Boolean(dataConnection && dataConnection.open));
+            if (shouldConnect !== false && (!previousPeerId || previousPeerId !== user.peerId || !dataConnection || !dataConnection.open)) {
+                connectToSelectedFriend();
+            }
+        }
+
+        function updateUsers(snapshot) {
+            usersByUsername = new Map();
+            usersByPeerId = new Map();
+            snapshot.forEach((userDoc) => {
+                const user = { ...userDoc.data(), username: userDoc.id };
+                usersByUsername.set(user.username, user);
+                if (user.peerId) {
+                    usersByPeerId.set(user.peerId, user);
+                }
+            });
+
+            if (selectedFriend && usersByUsername.has(selectedFriend.username)) {
+                const updatedFriend = usersByUsername.get(selectedFriend.username);
+                if (selectedFriend.peerId !== updatedFriend.peerId && dataConnection) {
+                    const previousConnection = dataConnection;
+                    dataConnection = null;
+                    previousConnection.close();
+                    connectedPeerId = "";
+                }
+                selectedFriend = updatedFriend;
+                if (isUserOnline(updatedFriend) && (!dataConnection || dataConnection.peer !== updatedFriend.peerId)) {
+                    connectToSelectedFriend();
+                }
+            }
+            renderUserList();
+            setConnected(Boolean(dataConnection && dataConnection.open));
+        }
+
+        function writePresence(online) {
+            if (!firebaseDb || !currentUsername || !peerReady) {
+                return Promise.resolve();
+            }
+            return firebaseApi.setDoc(firebaseApi.doc(firebaseDb, "users", currentUsername), {
+                username: currentUsername,
+                peerId: peer.id,
+                online,
+                lastSeen: firebaseApi.serverTimestamp()
+            }, { merge: true });
+        }
+
+        async function initializeFirestore() {
+            if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) {
+                setNotice("Paste your Firebase config in firebaseConfig to enable Join and sync.");
+                showUserListEmpty("Firebase setup required to load users.");
+                return;
+            }
+
+            try {
+                const appSdk = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+                firebaseApi = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+                const app = appSdk.initializeApp(firebaseConfig);
+                firebaseDb = firebaseApi.getFirestore(app);
+                usersUnsubscribe = firebaseApi.onSnapshot(
+                    firebaseApi.collection(firebaseDb, "users"),
+                    updateUsers,
+                    (error) => setNotice(`Could not load users: ${error.message}`)
+                );
+                renderUserList();
+                if (peerReady) {
+                    setNotice("Firebase ready. Choose a username and Join.");
+                }
+            } catch (error) {
+                setNotice(`Firebase setup failed: ${error.message}`);
+                showUserListEmpty("Firebase could not connect. Check your config and network.");
+            }
+        }
+
+        function attachDataConnection(connection) {
+            if (dataConnection && dataConnection !== connection) {
+                dataConnection.close();
+            }
+            dataConnection = connection;
+            displayPeer(connection.peer);
+            friendStatus.textContent = "Connecting...";
+            setConnected(false);
+
+            connection.on("open", () => {
+                displayPeer(connection.peer);
+                setConnected(true);
+                const friend = usersByPeerId.get(connection.peer);
+                if (friend && !selectedFriend) {
+                    openFriend(friend, false);
+                }
+                setNotice(`Connected to @${friend ? friend.username : connection.peer}`);
+            });
+
+            connection.on("data", (data) => {
+                if (data && data.type === "call-rejected" && data.callId === activeCallId) {
+                    finishCall("Your friend rejected the call.");
+                }
+            });
+
+            connection.on("close", () => {
+                if (dataConnection === connection) {
+                    dataConnection = null;
+                    setConnected(false);
+                    setNotice("Friend disconnected.");
+                }
+            });
+
+            connection.on("error", (error) => {
+                if (dataConnection === connection) {
+                    setNotice(`Connection error: ${error.message}`);
+                }
+            });
+        }
+
+        function stopLocalStream() {
+            if (localStream) {
+                localStream.getTracks().forEach((track) => track.stop());
+                localStream = null;
+            }
+            localVideo.srcObject = null;
+        }
+
+        function resetCallUi() {
+            callOverlay.classList.remove("active");
+            videoContainer.classList.remove("active");
+            callAvatar.hidden = false;
+            cameraButton.hidden = true;
+            muteButton.classList.remove("off");
+            cameraButton.classList.remove("off");
+            muteButton.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+            cameraButton.innerHTML = '<i class="fa-solid fa-video"></i>';
+            muteButton.title = "Mute microphone";
+            muteButton.setAttribute("aria-label", "Mute microphone");
+            cameraButton.title = "Turn camera off";
+            cameraButton.setAttribute("aria-label", "Turn camera off");
+            remoteVideo.srcObject = null;
+            remoteAudio.srcObject = null;
+            stopLocalStream();
+            activeCall = null;
+            activeCallId = "";
+        }
+
+        function finishCall(message) {
+            if (activeCall) {
+                const call = activeCall;
+                activeCall = null;
+                call.close();
+            }
+            resetCallUi();
+            if (message) {
+                setNotice(message);
+            }
+        }
+
+        async function getMedia(video) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error("This browser does not support camera or microphone access.");
+            }
+            return navigator.mediaDevices.getUserMedia({ audio: true, video });
+        }
+
+        function showCallUi(peerId, video, status) {
+            callName.textContent = peerId;
+            callStatus.textContent = status;
+            callAvatar.hidden = video;
+            videoContainer.classList.toggle("active", video);
+            cameraButton.hidden = !video;
+            callOverlay.classList.add("active");
+        }
+
+        function bindCall(call, video) {
+            activeCall = call;
+            call.on("stream", (stream) => {
+                callStatus.textContent = "Call connected";
+                if (video) {
+                    remoteVideo.srcObject = stream;
+                } else {
+                    remoteAudio.srcObject = stream;
+                }
+            });
+            call.on("close", () => {
+                if (activeCall === call) {
+                    finishCall("Call ended.");
+                }
+            });
+            call.on("error", (error) => {
+                if (activeCall === call) {
+                    finishCall(`Call error: ${error.message}`);
+                }
+            });
+        }
+
+        async function startCall(video) {
+            if (!peer || !selectedFriend || !dataConnection || !dataConnection.open || !connectedPeerId) {
+                setNotice("Choose an online friend before starting a call.");
+                return;
+            }
+            if (activeCall) {
+                setNotice("A call is already in progress.");
+                return;
+            }
+
+            showCallUi(selectedFriend.username, video, "Calling...");
+            try {
+                localStream = await getMedia(video);
+                localVideo.srcObject = localStream;
+                activeCallId = typeof crypto.randomUUID === "function"
+                    ? crypto.randomUUID()
+                    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                const call = peer.call(connectedPeerId, localStream, { metadata: { video, callId: activeCallId } });
+                if (!call) {
+                    throw new Error("PeerJS could not start the call.");
+                }
+                bindCall(call, video);
+            } catch (error) {
+                finishCall(`Could not start call: ${error.message}`);
+            }
+        }
+
+        function showIncomingCall(call) {
+            if (pendingIncomingCall || activeCall) {
+                call.close();
+                return;
+            }
+            pendingIncomingCall = call;
+            const video = Boolean(call.metadata && call.metadata.video);
+            const caller = usersByPeerId.get(call.peer);
+            incomingTitle.textContent = video ? "Incoming video call" : "Incoming voice call";
+            incomingDescription.textContent = `From @${caller ? caller.username : call.peer}`;
+            incomingOverlay.classList.add("active");
+        }
+
+        async function acceptIncomingCall() {
+            const call = pendingIncomingCall;
+            if (!call) {
+                return;
+            }
+            const video = Boolean(call.metadata && call.metadata.video);
+            incomingOverlay.classList.remove("active");
+            pendingIncomingCall = null;
+            showCallUi(call.peer, video, "Connecting...");
+            try {
+                localStream = await getMedia(video);
+                localVideo.srcObject = localStream;
+                bindCall(call, video);
+                call.answer(localStream);
+            } catch (error) {
+                call.close();
+                finishCall(`Could not accept call: ${error.message}`);
+            }
+        }
+
+        function rejectIncomingCall() {
+            const call = pendingIncomingCall;
+            if (call) {
+                const callId = call.metadata && call.metadata.callId;
+                if (callId && dataConnection && dataConnection.open && dataConnection.peer === call.peer) {
+                    try {
+                        dataConnection.send({ type: "call-rejected", callId });
+                    } catch (error) {
+                        setNotice(`Call rejected, but caller notification failed: ${error.message}`);
+                    }
+                }
+                call.close();
+                pendingIncomingCall = null;
+            }
+            incomingOverlay.classList.remove("active");
+            if (!notice.textContent.startsWith("Call rejected, but caller notification failed:")) {
+                setNotice("Call rejected.");
+            }
+        }
+
+        document.getElementById("setup-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const username = usernameInput.value.trim().toLowerCase();
+            if (!peerReady || !peer || peer.destroyed) {
+                setNotice("Wait for your PeerJS connection before joining.");
+                return;
+            }
+            if (!firebaseDb || !firebaseApi) {
+                setNotice("Paste your Firebase config in firebaseConfig before joining.");
+                return;
+            }
+            if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+                setNotice("Use 3-20 letters, numbers, or underscores for your username.");
+                return;
+            }
+            if (currentUsername) {
+                setNotice(`Already joined as @${currentUsername}.`);
+                return;
+            }
+
+            joinButton.disabled = true;
+            setNotice("Joining...");
+            try {
+                const userRef = firebaseApi.doc(firebaseDb, "users", username);
+                await firebaseApi.runTransaction(firebaseDb, async (transaction) => {
+                    const existing = await transaction.get(userRef);
+                    if (existing.exists()) {
+                        const existingUser = existing.data();
+                        if (existingUser.peerId !== peer.id && isUserOnline(existingUser)) {
+                            throw new Error("That username is already online.");
+                        }
+                    }
+                    transaction.set(userRef, {
+                        username,
+                        peerId: peer.id,
+                        online: true,
+                        lastSeen: firebaseApi.serverTimestamp()
+                    }, { merge: true });
+                });
+                currentUsername = username;
+                usernameInput.value = username;
+                usernameInput.disabled = true;
+                joinButton.textContent = "Joined";
+                if (presenceInterval) {
+                    clearInterval(presenceInterval);
+                }
+                presenceInterval = setInterval(() => {
+                    writePresence(true).catch((error) => setNotice(`Presence update failed: ${error.message}`));
+                }, 45000);
+                setNotice(`Joined as @${username}. Select a friend to chat.`);
+                renderUserList();
+                if (selectedFriend) {
+                    subscribeToMessages();
+                }
+                setConnected(Boolean(dataConnection && dataConnection.open));
+            } catch (error) {
+                joinButton.disabled = false;
+                setNotice(`Could not join: ${error.message}`);
+            }
+        });
+
+        userSearch.addEventListener("input", renderUserList);
+
+        document.getElementById("message-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const text = messageInput.value.trim();
+            if (!text || !firebaseDb || !currentUsername || !selectedFriend) {
+                return;
+            }
+            sendButton.disabled = true;
+            try {
+                const roomId = JSON.stringify([currentUsername, selectedFriend.username].sort());
+                await firebaseApi.addDoc(firebaseApi.collection(firebaseDb, "messages"), {
+                    roomId,
+                    sender: currentUsername,
+                    receiver: selectedFriend.username,
+                    text,
+                    timestamp: firebaseApi.serverTimestamp()
+                });
+                messageInput.value = "";
+            } catch (error) {
+                setNotice(`Message could not be saved: ${error.message}`);
+            } finally {
+                setConnected(Boolean(dataConnection && dataConnection.open));
+            }
+        });
+
+        window.addEventListener("pagehide", () => {
+            if (presenceInterval) {
+                clearInterval(presenceInterval);
+            }
+            writePresence(false).catch((error) => console.error("Could not update offline status:", error));
+            if (usersUnsubscribe) {
+                usersUnsubscribe();
+            }
+            if (messagesUnsubscribe) {
+                messagesUnsubscribe();
+            }
+        });
+
+        voiceCallButton.addEventListener("click", () => startCall(false));
+        videoCallButton.addEventListener("click", () => startCall(true));
+        document.getElementById("end-call").addEventListener("click", () => finishCall("Call ended."));
+        document.getElementById("accept-call").addEventListener("click", acceptIncomingCall);
+        document.getElementById("reject-call").addEventListener("click", rejectIncomingCall);
+
+        muteButton.addEventListener("click", () => {
+            if (!localStream) {
+                return;
+            }
+            const tracks = localStream.getAudioTracks();
+            if (!tracks.length) {
+                setNotice("No microphone track is available.");
+                return;
+            }
+            const enabled = !tracks[0].enabled;
+            tracks.forEach((track) => { track.enabled = enabled; });
+            muteButton.classList.toggle("off", !enabled);
+            muteButton.innerHTML = enabled
+                ? '<i class="fa-solid fa-microphone"></i>'
+                : '<i class="fa-solid fa-microphone-slash"></i>';
+            muteButton.title = enabled ? "Mute microphone" : "Unmute microphone";
+            muteButton.setAttribute("aria-label", muteButton.title);
+        });
+
+        cameraButton.addEventListener("click", () => {
+            if (!localStream) {
+                return;
+            }
+            const tracks = localStream.getVideoTracks();
+            if (!tracks.length) {
+                setNotice("No camera track is available.");
+                return;
+            }
+            const enabled = !tracks[0].enabled;
+            tracks.forEach((track) => { track.enabled = enabled; });
+            cameraButton.classList.toggle("off", !enabled);
+            cameraButton.innerHTML = enabled
+                ? '<i class="fa-solid fa-video"></i>'
+                : '<i class="fa-solid fa-video-slash"></i>';
+            cameraButton.title = enabled ? "Turn camera off" : "Turn camera on";
+            cameraButton.setAttribute("aria-label", cameraButton.title);
+        });
+
+        if (typeof window.Peer === "undefined") {
+            setPeerStatus("PeerJS unavailable", false);
+            setNotice("PeerJS failed to load. Check your internet connection and reload.");
+        } else {
+            peer = new window.Peer();
+
+            peer.on("open", () => {
+                peerReady = true;
+                joinButton.disabled = false;
+                setPeerStatus("Ready", true);
+                setNotice(firebaseDb
+                    ? "Firebase ready. Choose a username and Join."
+                    : "PeerJS ready. Configure Firebase to join.");
+                if (currentUsername) {
+                    writePresence(true).catch((error) => setNotice(`Presence update failed: ${error.message}`));
+                }
+            });
+
+            peer.on("connection", attachDataConnection);
+            peer.on("call", showIncomingCall);
+            peer.on("disconnected", () => {
+                peerReady = false;
+                joinButton.disabled = true;
+                setPeerStatus("Reconnecting...", false);
+                setNotice("Disconnected from PeerJS server. Reconnecting...");
+                peer.reconnect();
+            });
+            peer.on("error", (error) => {
+                setNotice(`PeerJS error: ${error.message}`);
+                if (error.type === "unavailable-id" || error.type === "invalid-id") {
+                    setPeerStatus("ID error", false);
+                }
+            });
+            peer.on("close", () => {
+                peerReady = false;
+                joinButton.disabled = true;
+                setPeerStatus("Offline", false);
+                setConnected(false);
+            });
+        }
+
+        initializeFirestore();
+    </script>
+</body>
+</html>
